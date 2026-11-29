@@ -388,6 +388,8 @@ static esp_err_t firebase_read_power_level(int *level_out)
 
     esp_http_client_config_t config = {
         .url = firebase_url,
+        .buffer_size = 2048,
+        .buffer_size_tx = 2048,
         .method = HTTP_METHOD_GET,
         .event_handler = http_event_handler,
         .crt_bundle_attach = esp_crt_bundle_attach,
