@@ -49,7 +49,7 @@ Web page (buttons / microphone)  --writes-->  Firebase Realtime Database  <--rea
 | Web browser (Chrome or Edge) | Control page and voice input |
 | Firebase (Authentication and Realtime Database) | Cloud link between the web page and the ESP32 |
 
-The LED circuit has not been built yet, because no hardware was available during development.
+The LED circuit was built and tested on an ESP32-S3-N16R8 development board. Three physical LEDs simulate LOW, NORMAL and HIGH fan speeds. The breadboard ground rails were connected to establish a common ground.
 
 ## Pin Configuration
 
@@ -146,8 +146,11 @@ Not done. No static analysis tool has been run on the firmware yet.
 | Voice commands for OFF, LOW, NORMAL, and HIGH | Verified in the browser |
 | Both accounts can read and write the fan value under the configured database rules | Verified |
 | Unsigned database read is refused (HTTP 401) | Verified |
-| ESP32 Wi-Fi, Firebase sign-in, database reading, and LED control | Not tested (hardware unavailable) |
-| ESP32 authentication token refresh after approximately one hour | Not tested (hardware unavailable) |
+| ESP32 Wi-Fi connection and Firebase Authentication | Verified on ESP32-S3-N16R8 hardware |
+| Physical LED control for OFF (0), LOW (33), NORMAL (66), and HIGH (100) | Verified on real hardware |
+| Web application changes reflected by the physical LEDs | Verified; response delay was observed |
+| Automatic token refresh after approximately one hour | Not yet tested |
+| Wi-Fi reconnection after hotspot interruption | Not yet tested |
 
 
 ## Engineering Decisions
@@ -159,21 +162,26 @@ Not done. No static analysis tool has been run on the firmware yet.
 - **Accepted power levels:** The database accepts only 0, 33, 66, and 100. The firmware also ignores invalid power-level values.
 - **Secret management:** Wi-Fi credentials and Firebase configuration files are excluded from GitHub using `.gitignore`. Example templates are provided for configuration.
 - **cJSON dependency:** cJSON is included as a managed component because ESP-IDF 6 removed the built-in JSON component.
+- **Cross-signed certificate verification:** `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y` was enabled because Firebase Authentication's certificate chain required cross-signed root certificate verification. Hardware testing confirmed successful Firebase sign-in.
+- **HTTP request buffer size:** The Firebase database HTTP request uses 2048-byte receive and transmit buffers to prevent HTTP client buffer exhaustion.
+- **Wi-Fi power saving:** Wi-Fi power saving was disabled using `esp_wifi_set_ps(WIFI_PS_NONE)` because database requests repeatedly failed with connection timeouts when power saving was enabled. Hardware testing confirmed that database requests worked after this change.
+- **IPv6 experiment:** Disabling IPv6 was tested but did not resolve the connection timeout, so the experiment was reverted.
 
 
 ## Limitations
 
-- The ESP32 firmware has not been tested on actual hardware because the board was unavailable during development.
+- Long-duration testing beyond one hour to verify automatic token refresh has not yet been completed.
 - The ESP32 stores an account email and password in its firmware. Anyone with physical access to the flash memory could potentially retrieve these credentials.
-- The two-second polling interval can introduce up to approximately two seconds of delay before the ESP32 detects a database change.
-- The firmware uses approximately 94.6% of the 1 MB application flash partition.
+- The two-second polling interval can introduce a delay before the ESP32 detects a database change; a delay was observed during the web-to-hardware test.
+- The firmware uses approximately 94.7% of the 1 MB application flash partition.
+
 - Voice control requires a supported browser such as Google Chrome or Microsoft Edge and an internet connection. Chrome sends audio to Google for speech recognition.
 - Only two authenticated accounts are authorized to control the fan.
 
 
 ## Future Improvements
 
-- Test the firmware on the actual ESP32-S3 board and document the hardware testing results.
+- Perform a long-duration hardware test of more than one hour to verify token refresh.
 - Create a Wokwi simulation to demonstrate the system without requiring physical hardware.
 - Add automated unit tests for important firmware functions.
 - Run static code analysis to identify potential code quality and reliability issues.
@@ -188,7 +196,7 @@ Not done. No static analysis tool has been run on the firmware yet.
 - **Firebase Realtime Database REST API:** https://firebase.google.com/docs/reference/rest/database
 - **Firebase Realtime Database Security Rules:** https://firebase.google.com/docs/database/security
 - **ESP-IDF Programming Guide:** https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/
-- **MDN Web Docs – Web Speech API:** https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API
+- **MDN Web Docs - Web Speech API:** https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API
 - **Course Reference Project:** Smart Fan project using AWS IoT Core, AWS Lambda, and Alexa, which served as a reference for the project requirements and design.
 - **Acknowledgment:** Asst. Prof. Paul Rodolf P. Castor, M.Sc., for the course guidance and approval to use Firebase as an alternative to the originally proposed AWS services and Alexa.
 
