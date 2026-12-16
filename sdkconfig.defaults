@@ -1,1 +1,7 @@
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y
+
+# ESP32-S3-N16R8 has 16 MB of flash (matches board_upload.flash_size).
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+
+# 1.5 MB app partition instead of 1 MB: the firmware was at 94.8% of 1 MB.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
