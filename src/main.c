@@ -338,6 +338,9 @@ static void initialize_wifi(void)
 
 /* HTTP RESPONSE HANDLER */
 
+/* evt cannot be const: the signature must match esp_http_client's
+   callback type. */
+/* cppcheck-suppress constParameterCallback */
 static esp_err_t http_event_handler(esp_http_client_event_t *evt)
 {
     if (evt->event_id == HTTP_EVENT_ON_DATA) {
@@ -451,13 +454,13 @@ static esp_err_t firebase_sign_in(void)
             }
             else {
 
-                cJSON *id =
+                const cJSON *id =
                     cJSON_GetObjectItem(root, "idToken");
 
-                cJSON *refresh =
+                const cJSON *refresh =
                     cJSON_GetObjectItem(root, "refreshToken");
 
-                cJSON *expires =
+                const cJSON *expires =
                     cJSON_GetObjectItem(root, "expiresIn");
 
                 if (cJSON_IsString(id) &&
@@ -577,13 +580,13 @@ static esp_err_t firebase_refresh_session(void)
             }
             else {
 
-                cJSON *id =
+                const cJSON *id =
                     cJSON_GetObjectItem(root, "id_token");
 
-                cJSON *refresh =
+                const cJSON *refresh =
                     cJSON_GetObjectItem(root, "refresh_token");
 
-                cJSON *expires =
+                const cJSON *expires =
                     cJSON_GetObjectItem(root, "expires_in");
 
                 if (cJSON_IsString(id) &&

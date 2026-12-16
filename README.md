@@ -215,7 +215,7 @@ The `native` environment needs a C compiler (`gcc`) on the PC. On Windows, insta
 | `test_first_call_after_boot_always_applies` | The first command after boot is always applied, without a delay |
 | `test_delay_only_between_two_running_speeds` | The 100 ms delay is used only between two running speeds |
 
-Result: _fill in after running `pio test -e native` (for example "13 test cases: 13 succeeded")._
+Result (Windows, MinGW-w64 gcc 16.2.0, Unity 2.6.1): **13 test cases: 13 succeeded.**
 
 The tests cover the decision logic only. GPIO writes, FreeRTOS timing, Wi-Fi and Firebase are checked by the hardware tests in Functional Verification.
 
@@ -230,7 +230,14 @@ pio check -e esp32dev --severity=medium
 
 Enabled checks: warning, style, performance, portability.
 
-Result: _fill in after running `pio check` (number of defects by severity and what was fixed)._
+First run result: **0 high, 0 medium, 7 low** (all style).
+
+| Finding | Location | Action |
+|---|---|---|
+| `constVariablePointer` (6x): `id`, `refresh`, `expires` can be pointers to const | `firebase_sign_in()`, `firebase_refresh_session()` | Fixed: declared as `const cJSON *` |
+| `constParameterCallback`: `evt` can be pointer to const | `http_event_handler()` | Suppressed inline: the signature must match the `esp_http_client` callback type |
+
+After the fixes, run `pio check -e esp32dev` again. Expected: 0 defects.
 
 ## Functional Verification
 
@@ -250,8 +257,8 @@ Result: _fill in after running `pio check` (number of defects by severity and wh
 | Switching speeds: no simultaneous relay activation | Not yet tested |
 | Physical button changes synchronize with Firebase and the web page | Not yet tested |
 | Web page changes reflected by the relays | Not yet tested |
-| Unit tests (`pio test -e native`) | Not yet run |
-| Static analysis (`pio check`) | Not yet run |
+| Unit tests (`pio test -e native`) | Verified: 13 of 13 passed |
+| Static analysis (`pio check`) | Run: 0 high, 0 medium, 7 low; low findings fixed or suppressed |
 | Automatic token refresh after approximately one hour | Not yet tested |
 | Wi-Fi reconnection after hotspot interruption | Not yet tested |
 
@@ -314,6 +321,7 @@ Result: _fill in after running `pio check` (number of defects by severity and wh
 | Added speed indicator LEDs on GPIO 21, 22 and 32 | `src/main.c` |
 | Moved fan speed logic into `fan_logic.c` and added Unity unit tests and a `native` test environment | `src/fan_logic.c`, `src/fan_logic.h`, `src/main.c`, `src/CMakeLists.txt`, `test/test_fan_logic/test_main.c`, `platformio.ini` |
 | Configured cppcheck static analysis | `platformio.ini` |
+| Fixed cppcheck style findings (const pointers, callback suppression) | `src/main.c` |
 
 ## References and Acknowledgments
 
