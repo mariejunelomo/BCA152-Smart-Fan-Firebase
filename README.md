@@ -9,6 +9,7 @@ The original reference project used AWS IoT Core, AWS Lambda, Alexa and relays. 
 ## Features
 
 - Web page (`web/`) with email/password login, OFF / LOW / NORMAL / HIGH buttons, and a fan picture that spins faster at each level.
+- Four physical push buttons on the ESP32 (OFF / LOW / NORMAL / HIGH). A press lights the LEDs at once and is saved to Firebase, so the web page follows it.
 - Voice commands in the browser (Web Speech API): "turn off the fan", "low speed", "normal speed", "high speed". Works in Chrome and Edge.
 - The web page listens to Firebase live, so it updates when the value changes from anywhere.
 - ESP32 firmware (ESP-IDF) with Wi-Fi auto-reconnect, Firebase email/password sign-in, reading the fan level over HTTPS, token refresh, and re-sign-in when the database rejects the token.
@@ -26,18 +27,20 @@ The original reference project used AWS IoT Core, AWS Lambda, Alexa and relays. 
 ## System Architecture
 
 ```text
-Web page (buttons / microphone)  --writes-->  Firebase Realtime Database  <--reads--  ESP32-S3
-        /fan/powerlevel = 0 | 33 | 66 | 100                                 (updates the LEDs)
+Web page (buttons / microphone)  <--read/write-->  Firebase Realtime Database  <--read/write-->  ESP32-S3
+        /fan/powerlevel = 0 | 33 | 66 | 100                       (LEDs + physical buttons)
 ```
 
 - The web page signs in with the Firebase Web SDK and writes `/fan/powerlevel`.
 - The ESP32 signs in with the Firebase Authentication REST API, then reads `/fan/powerlevel` over HTTPS every 2 seconds using the Realtime Database REST API.
+- When a physical button is pressed, the ESP32 writes the new level to `/fan/powerlevel` with an HTTPS PUT.
 - The database rules decide who may read and write.
 
 ## FreeRTOS Architecture
 
-- ESP-IDF runs `app_main()`, which sets up NVS, the LEDs and Wi-Fi, then creates one application task, `firebase_task`.
+- ESP-IDF runs `app_main()`, which sets up NVS, the LEDs, the buttons and Wi-Fi, then creates two application tasks, `button_task` and `firebase_task`.
 - Wi-Fi and IP events are handled by the ESP-IDF default event loop through `wifi_event_handler`.
+- `button_task` has a 3072-byte stack and priority 4. It scans the buttons every 20 ms.
 - `firebase_task` has an 8192-byte stack and priority 5. It needs the larger stack because HTTPS (TLS) uses a lot of memory.
 
 ## Hardware / Simulated Components
@@ -46,6 +49,7 @@ Web page (buttons / microphone)  --writes-->  Firebase Realtime Database  <--rea
 |---|---|
 | ESP32-S3 DevKitC-1 | Microcontroller with Wi-Fi |
 | 3 LEDs | Simulate LOW, NORMAL and HIGH fan speed |
+| 4 push buttons | Select OFF, LOW, NORMAL or HIGH on the device |
 | Web browser (Chrome or Edge) | Control page and voice input |
 | Firebase (Authentication and Realtime Database) | Cloud link between the web page and the ESP32 |
 
@@ -60,22 +64,36 @@ The LED circuit was built and tested on an ESP32-S3-N16R8 development board. Thr
 | NORMAL | 66 | GPIO 5 |
 | HIGH | 100 | GPIO 6 |
 
+| Button | Power level | GPIO |
+|---|---:|---:|
+| OFF | 0 | GPIO 7 |
+| LOW | 33 | GPIO 8 |
+| NORMAL | 66 | GPIO 9 |
+| HIGH | 100 | GPIO 10 |
+
+Each button connects its GPIO to GND. The internal pull-up resistors are enabled, so a pressed button reads LOW.
+
 ## Task Design
 
 | Task / handler | Role |
 |---|---|
-| `app_main` | Initializes NVS, LEDs and Wi-Fi, creates `firebase_task`, then returns |
+| `app_main` | Initializes NVS, LEDs, buttons and Wi-Fi, creates `button_task` and `firebase_task`, then returns |
+| `button_task` | Debounces the buttons, lights the LEDs at once, and passes the selected level to `firebase_task` |
 | `wifi_event_handler` | Connects, reconnects on disconnect, logs the IP address, sets or clears the connected flag |
-| `firebase_task` | Waits for Wi-Fi, signs in, polls `/fan/powerlevel` every 2 seconds, refreshes the token, and updates the LEDs |
+| `firebase_task` | Waits for Wi-Fi, signs in, saves button selections, polls `/fan/powerlevel` every 2 seconds, refreshes the token, and updates the LEDs |
 
 ## Inter-Task Communication
 
 A FreeRTOS event group (`wifi_event_group`) with the bit `WIFI_CONNECTED_BIT` links the Wi-Fi event handler and `firebase_task`. The handler sets the bit when the ESP32 gets an IP address and clears it when Wi-Fi disconnects. `firebase_task` waits on the bit before it makes any network request.
 
+A one-item FreeRTOS queue (`button_queue`) carries the latest button selection from `button_task` to `firebase_task`. `button_task` overwrites it, so only the newest press is kept. `firebase_task` wakes up as soon as a selection arrives instead of waiting for the next poll. If saving fails because of a network error, an expired token or a server error, the selection is put back in the queue and sent again.
+
+A mutex (`led_mutex`) makes sure the two tasks never change the LEDs at the same time.
+
 ## State Machine
 
 ```text
-WAIT_FOR_WIFI --> SIGN_IN --> POLL (read /fan/powerlevel every 2 s, update LEDs)
+WAIT_FOR_WIFI --> SIGN_IN --> POLL (save button press if any, read /fan/powerlevel every 2 s, update LEDs)
                      ^            |
                      |            +--> token near expiry --> REFRESH TOKEN --(fails)--> SIGN_IN
                      |            +--> database answers 401 ----------------------------> SIGN_IN
@@ -151,6 +169,7 @@ Not done. No static analysis tool has been run on the firmware yet.
 | Web application changes reflected by the physical LEDs | Verified; response delay was observed |
 | Automatic token refresh after approximately one hour | Not yet tested |
 | Wi-Fi reconnection after hotspot interruption | Not yet tested |
+| Physical buttons update the LEDs and Firebase | Not yet tested |
 
 
 ## Engineering Decisions
@@ -164,6 +183,7 @@ Not done. No static analysis tool has been run on the firmware yet.
 - **cJSON dependency:** cJSON is included as a managed component because ESP-IDF 6 removed the built-in JSON component.
 - **Cross-signed certificate verification:** `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y` was enabled because Firebase Authentication's certificate chain required cross-signed root certificate verification. Hardware testing confirmed successful Firebase sign-in.
 - **HTTP request buffer size:** The Firebase database HTTP request uses 2048-byte receive and transmit buffers to prevent HTTP client buffer exhaustion.
+- **Larger app partition:** `sdkconfig.defaults` sets 16 MB flash and `platformio.ini` selects `partitions_singleapp_large.csv`, which gives the firmware 1.5 MB instead of 1 MB. The firmware was using about 95% of the 1 MB partition.
 - **Wi-Fi power saving:** Wi-Fi power saving was disabled using `esp_wifi_set_ps(WIFI_PS_NONE)` because database requests repeatedly failed with connection timeouts when power saving was enabled. Hardware testing confirmed that database requests worked after this change.
 - **IPv6 experiment:** Disabling IPv6 was tested but did not resolve the connection timeout, so the experiment was reverted.
 
@@ -173,7 +193,7 @@ Not done. No static analysis tool has been run on the firmware yet.
 - Long-duration testing beyond one hour to verify automatic token refresh has not yet been completed.
 - The ESP32 stores an account email and password in its firmware. Anyone with physical access to the flash memory could potentially retrieve these credentials.
 - The two-second polling interval can introduce a delay before the ESP32 detects a database change; a delay was observed during the web-to-hardware test.
-- The firmware uses approximately 94.7% of the 1 MB application flash partition.
+- The firmware uses approximately 65% of the 1.5 MB application flash partition.
 
 - Voice control requires a supported browser such as Google Chrome or Microsoft Edge and an internet connection. Chrome sends audio to Google for speech recognition.
 - Only two authenticated accounts are authorized to control the fan.
