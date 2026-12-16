@@ -21,6 +21,7 @@
 #include "cJSON.h"
 
 #include "secrets.h"
+#include "fan_logic.h"
 
 /* GPIO CONFIGURATION */
 
@@ -55,20 +56,12 @@
 
 #define BUTTON_QUEUE_LENGTH 1
 
-/* RELAY POLARITY
-   The relay module is active LOW:
-   GPIO LOW  = relay ON
-   GPIO HIGH = relay OFF */
-
-#define RELAY_ON_LEVEL         0
-#define RELAY_OFF_LEVEL        1
+/* Relay polarity (RELAY_ON_LEVEL / RELAY_OFF_LEVEL) and the power
+   level values are defined in fan_logic.h. */
 
 /* Pause between releasing one speed relay and energizing the next.
    Adjust to the relay and motor specifications. */
 #define RELAY_SWITCH_DELAY_MS  100
-
-/* Marks the relay state as unknown, so the first call always applies. */
-#define POWER_LEVEL_UNKNOWN    0xFF
 
 static const char *TAG = "SMART_FAN";
 
@@ -94,7 +87,7 @@ static int last_db_http_status = 0;
 static char firebase_url[FIREBASE_URL_MAX];
 
 /* Power level currently applied to the relays (protected by led_mutex). */
-static uint8_t applied_power_level = POWER_LEVEL_UNKNOWN;
+static uint8_t applied_power_level = FAN_LEVEL_UNKNOWN;
 
 /* LED INITIALIZATION */
 
@@ -147,9 +140,9 @@ static esp_err_t initialize_leds(void)
         return err;
     }
 
-    gpio_set_level(IND_LOW_GPIO, 0);
-    gpio_set_level(IND_NORMAL_GPIO, 0);
-    gpio_set_level(IND_HIGH_GPIO, 0);
+    gpio_set_level(IND_LOW_GPIO, IND_OFF_LEVEL);
+    gpio_set_level(IND_NORMAL_GPIO, IND_OFF_LEVEL);
+    gpio_set_level(IND_HIGH_GPIO, IND_OFF_LEVEL);
 
     return ESP_OK;
 }
@@ -185,79 +178,61 @@ static void relays_all_off(void)
 
 static void set_fan_power_level(uint8_t power_level)
 {
-    gpio_num_t target_gpio;
+    fan_outputs_t out;
 
-    switch (power_level) {
-        case 0:
-            target_gpio = GPIO_NUM_NC;      /* all relays OFF */
-            break;
+    /* fan_logic.c decides which relay and LED to switch on. */
 
-        case 33:
-            target_gpio = LED_LOW_GPIO;
-            break;
-
-        case 66:
-            target_gpio = LED_NORMAL_GPIO;
-            break;
-
-        case 100:
-            target_gpio = LED_HIGH_GPIO;
-            break;
-
-        default:
-            ESP_LOGW(TAG, "Invalid fan power level: %u",
-                     (unsigned int)power_level);
-            return;
+    if (!fan_compute_outputs(power_level, &out)) {
+        ESP_LOGW(TAG, "Invalid fan power level: %u",
+                 (unsigned int)power_level);
+        return;
     }
 
     xSemaphoreTake(led_mutex, portMAX_DELAY);
 
     /* Avoid unnecessary relay switching. */
 
-    if (power_level == applied_power_level) {
+    if (!fan_needs_change(applied_power_level, power_level)) {
         xSemaphoreGive(led_mutex);
         return;
     }
 
-    bool was_running =
-        applied_power_level != 0 &&
-        applied_power_level != POWER_LEVEL_UNKNOWN;
+    bool needs_delay =
+        fan_needs_switch_delay(applied_power_level, power_level);
 
     /* Break before make: release every speed relay first, so two
        speed windings are never energized at the same time. */
 
     relays_all_off();
 
-    if (target_gpio != GPIO_NUM_NC) {
-
-        if (was_running) {
-            /* Give the previous relay contact time to open. */
-            vTaskDelay(pdMS_TO_TICKS(RELAY_SWITCH_DELAY_MS));
-        }
-
-        ESP_ERROR_CHECK(gpio_set_level(target_gpio, RELAY_ON_LEVEL));
+    if (needs_delay) {
+        /* Give the previous relay contact time to open. */
+        vTaskDelay(pdMS_TO_TICKS(RELAY_SWITCH_DELAY_MS));
     }
+
+    /* At most one of these is RELAY_ON_LEVEL. */
+
+    ESP_ERROR_CHECK(gpio_set_level(LED_LOW_GPIO, out.relay_low));
+    ESP_ERROR_CHECK(gpio_set_level(LED_NORMAL_GPIO, out.relay_normal));
+    ESP_ERROR_CHECK(gpio_set_level(LED_HIGH_GPIO, out.relay_high));
 
     /* Speed indicator LEDs follow the relays (active HIGH). */
 
-    ESP_ERROR_CHECK(gpio_set_level(IND_LOW_GPIO,
-                                   target_gpio == LED_LOW_GPIO));
-    ESP_ERROR_CHECK(gpio_set_level(IND_NORMAL_GPIO,
-                                   target_gpio == LED_NORMAL_GPIO));
-    ESP_ERROR_CHECK(gpio_set_level(IND_HIGH_GPIO,
-                                   target_gpio == LED_HIGH_GPIO));
+    ESP_ERROR_CHECK(gpio_set_level(IND_LOW_GPIO, out.ind_low));
+    ESP_ERROR_CHECK(gpio_set_level(IND_NORMAL_GPIO, out.ind_normal));
+    ESP_ERROR_CHECK(gpio_set_level(IND_HIGH_GPIO, out.ind_high));
 
     applied_power_level = power_level;
 
     xSemaphoreGive(led_mutex);
 
-    /* Logged levels are the values written (0 = relay ON). */
+    /* Logged levels are the values written (relay: 0 = ON). */
 
     ESP_LOGI(TAG, "Fan power level: %u%% (GPIO18=%d GPIO19=%d GPIO23=%d)",
              (unsigned int)power_level,
-             target_gpio == LED_LOW_GPIO ? RELAY_ON_LEVEL : RELAY_OFF_LEVEL,
-             target_gpio == LED_NORMAL_GPIO ? RELAY_ON_LEVEL : RELAY_OFF_LEVEL,
-             target_gpio == LED_HIGH_GPIO ? RELAY_ON_LEVEL : RELAY_OFF_LEVEL);
+             out.relay_low,
+             out.relay_normal,
+             out.relay_high);
 }
 
 /* WIFI EVENT HANDLER */
@@ -1159,10 +1134,7 @@ static void firebase_task(void *pvParameters)
             }
             else if (level != last_level) {
 
-                if (level == 0 ||
-                    level == 33 ||
-                    level == 66 ||
-                    level == 100) {
+                if (fan_level_is_valid(level)) {
 
                     set_fan_power_level((uint8_t)level);
                 }
