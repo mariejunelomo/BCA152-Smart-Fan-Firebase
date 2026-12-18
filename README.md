@@ -1,4 +1,4 @@
-# BCA152 Smart Fan with Firebase
+﻿# BCA152 Smart Fan with Firebase
 
 ## Project Overview
 
@@ -257,7 +257,7 @@ Result after the fixes: **No defects found.**
 | Firmware with active-LOW relay fix builds for `esp32dev` | Verified (build succeeded before upload) |
 | Web page login, buttons, and spinning fan at each level | Verified in the browser |
 | Voice commands for OFF, LOW, NORMAL, and HIGH | Verified in the browser |
-| Percentage voice command ("set the fan to 50%" -> NORMAL, 66) | Not yet tested |
+| Percentage voice command ("set the fan to 50%" -> NORMAL, 66) | Verified in the browser |
 | Both accounts can read and write the fan value under the configured database rules | Verified |
 | Unsigned database read is refused (HTTP 401) | Verified |
 | ESP32 Wi-Fi connection and Firebase Authentication | Verified on ESP32-S3-N16R8 hardware |
