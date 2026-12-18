@@ -219,6 +219,10 @@ The `native` environment needs a C compiler (`gcc`) on the PC. On Windows, insta
 
 Result (Windows, MinGW-w64 gcc 16.2.0, Unity 2.6.1): **13 test cases: 13 succeeded.**
 
+![Unit test results](docs/images/unit-test-results.png)
+
+*Figure: Output of `pio test -e native` showing all 13 Unity test cases passing.*
+
 The tests cover the decision logic only. GPIO writes, FreeRTOS timing, Wi-Fi and Firebase are checked by the hardware tests in Functional Verification.
 
 ## Static Code Analysis
@@ -239,7 +243,11 @@ First run result: **0 high, 0 medium, 7 low** (all style).
 | `constVariablePointer` (6x): `id`, `refresh`, `expires` can be pointers to const | `firebase_sign_in()`, `firebase_refresh_session()` | Fixed: declared as `const cJSON *` |
 | `constParameterCallback`: `evt` can be pointer to const | `http_event_handler()` | Suppressed inline: the signature must match the `esp_http_client` callback type |
 
-After the fixes, run `pio check -e esp32dev` again. Expected: 0 defects.
+Result after the fixes: **No defects found.**
+
+![Static code analysis results](docs/images/static-analysis-results.png)
+
+*Figure: Output of `pio check -e esp32dev` after the const-pointer fixes: no defects found.*
 
 ## Functional Verification
 
@@ -260,7 +268,7 @@ After the fixes, run `pio check -e esp32dev` again. Expected: 0 defects.
 | Physical button changes synchronize with Firebase and the web page | Not yet tested |
 | Web page changes reflected by the relays | Not yet tested |
 | Unit tests (`pio test -e native`) | Verified: 13 of 13 passed |
-| Static analysis (`pio check`) | Run: 0 high, 0 medium, 7 low; low findings fixed or suppressed |
+| Static analysis (`pio check`) | Verified: first run 0 high, 0 medium, 7 low; after fixes, no defects found |
 | Automatic token refresh after approximately one hour | Not yet tested |
 | Wi-Fi reconnection after hotspot interruption | Not yet tested |
 
