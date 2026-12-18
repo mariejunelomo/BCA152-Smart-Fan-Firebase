@@ -117,3 +117,11 @@ At start-up, `initialize_leds()` latches the relay pins HIGH before they become 
 | `wifi_event_handler` | Connects, reconnects on disconnect, logs the IP address, sets or clears the connected flag |
 | `button_task` | Scans and debounces the buttons, updates the relays immediately, and queues the selection for Firebase |
 | `firebase_task` | Waits for Wi-Fi, signs in, sends queued button selections, polls `/fan/powerlevel` every 2 seconds, refreshes the token, and updates the relays |
+
+## Inter-Task Communication
+
+| Mechanism | Between | Purpose |
+|---|---|---|
+| Event group `wifi_event_group` (`WIFI_CONNECTED_BIT`) | `wifi_event_handler` -> `firebase_task` | `firebase_task` waits for this bit before any network request |
+| Queue `button_queue` (length 1, `xQueueOverwrite`) | `button_task` -> `firebase_task` | Holds the latest button selection to write to Firebase; a newer press replaces an older one |
+| Mutex `led_mutex` | `button_task` and `firebase_task` | Protects the relay and LED outputs and `applied_power_level` |
