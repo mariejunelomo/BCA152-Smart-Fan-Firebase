@@ -11,7 +11,7 @@ The first version of this project ran on an ESP32-S3 with three LEDs simulating 
 ## Features
 
 - Web page (`web/`) with email/password login, OFF / LOW / NORMAL / HIGH buttons, and a fan picture that spins faster at each level.
-- Voice commands in the browser (Web Speech API): "turn off the fan", "low speed", "normal speed", "high speed". Works in Chrome and Edge.
+- Voice commands in the browser (Web Speech API): "turn off the fan", "low speed", "normal speed", "high speed", or a percentage such as "set the fan to 50%". Percentages are rounded to the nearest fan level the same way as in the reference project (0 = OFF, 1-33 = LOW, 34-66 = NORMAL, above 66 = HIGH). Works in Chrome and Edge.
 - The web page listens to Firebase live, so it updates when the value changes from anywhere, including the physical buttons.
 - Four physical push buttons (OFF, LOW, NORMAL, HIGH) with debouncing. A button press switches the relays at once and is then written to Firebase.
 - Active-LOW relay control with break-before-make switching: only one speed relay can be on at a time.
@@ -257,6 +257,7 @@ Result after the fixes: **No defects found.**
 | Firmware with active-LOW relay fix builds for `esp32dev` | Verified (build succeeded before upload) |
 | Web page login, buttons, and spinning fan at each level | Verified in the browser |
 | Voice commands for OFF, LOW, NORMAL, and HIGH | Verified in the browser |
+| Percentage voice command ("set the fan to 50%" -> NORMAL, 66) | Not yet tested |
 | Both accounts can read and write the fan value under the configured database rules | Verified |
 | Unsigned database read is refused (HTTP 401) | Verified |
 | ESP32 Wi-Fi connection and Firebase Authentication | Verified on ESP32-S3-N16R8 hardware |
@@ -285,6 +286,7 @@ Result after the fixes: **No defects found.**
 ## Engineering Decisions
 
 - **Firebase instead of AWS and Alexa:** Firebase was used instead of AWS IoT Core and AWS Lambda, with the instructor's approval. Browser-based voice recognition using the Web Speech API replaces Alexa.
+- **Percentage voice commands:** Like the reference project's `Alexa.PowerLevelController`, the web page accepts a spoken percentage and rounds it to 0, 33, 66 or 100 before writing it to Firebase, so the database rules and the firmware still only see the four valid levels.
 - **REST API over HTTPS:** The ESP32 communicates with Firebase using HTTPS REST APIs instead of a Firebase C++ SDK to maintain compatibility with the ESP-IDF-only requirement.
 - **Two-second polling interval:** The ESP32 checks the Realtime Database every two seconds. This approach is simple to implement and explain.
 - **Active-LOW relay logic:** The relay module turns a channel ON when its input is LOW. The polarity is defined once (`RELAY_ON_LEVEL`, `RELAY_OFF_LEVEL` in `fan_logic.h`), so it can be changed in one place if a different module is used.
@@ -297,6 +299,7 @@ Result after the fixes: **No defects found.**
 - **Accepted power levels:** The database accepts only 0, 33, 66, and 100. The firmware also ignores invalid power-level values.
 - **Secret management:** Wi-Fi credentials and Firebase configuration files are excluded from GitHub using `.gitignore`. Example templates are provided for configuration.
 - **cJSON dependency:** cJSON is included as a managed component because ESP-IDF 6 removed the built-in JSON component.
+- **Flash size:** `sdkconfig.defaults` sets 4 MB of flash for the ESP32 DevKit (`esp32dev`). The earlier ESP32-S3-N16R8 version used 16 MB.
 - **Cross-signed certificate verification:** `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y` was enabled because Firebase Authentication's certificate chain required cross-signed root certificate verification. Hardware testing confirmed successful Firebase sign-in.
 - **HTTP request buffer size:** The Firebase database HTTP request uses 2048-byte receive and transmit buffers to prevent HTTP client buffer exhaustion.
 - **Wi-Fi power saving:** Wi-Fi power saving was disabled using `esp_wifi_set_ps(WIFI_PS_NONE)` because database requests repeatedly failed with connection timeouts when power saving was enabled. Hardware testing confirmed that database requests worked after this change.
@@ -311,6 +314,8 @@ Result after the fixes: **No defects found.**
 | Moved fan speed logic into `fan_logic.c` and added Unity unit tests and a `native` test environment | `src/fan_logic.c`, `src/fan_logic.h`, `src/main.c`, `src/CMakeLists.txt`, `test/test_fan_logic/test_main.c`, `platformio.ini` |
 | Configured cppcheck static analysis | `platformio.ini` |
 | Fixed cppcheck style findings (const pointers, callback suppression) | `src/main.c` |
+| Set flash size to 4 MB for the ESP32 DevKit | `sdkconfig.defaults` |
+| Added percentage voice commands rounded to the four fan levels | `web/app.js` |
 
 ## Limitations
 
