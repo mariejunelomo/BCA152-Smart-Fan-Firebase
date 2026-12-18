@@ -114,20 +114,38 @@ const voiceFeedback = document.getElementById("voice-feedback");
 const SpeechRecognition =
   window.SpeechRecognition || window.webkitSpeechRecognition;
 
-/* Turns spoken text into a power level, or null if it is not a clear command. */
+/* Rounds any percentage to one of the fan's four levels, the same way the
+   reference project's Lambda function does:
+   0 -> OFF, 1-33 -> LOW (33), 34-66 -> NORMAL (66), above 66 -> HIGH (100). */
+function normalizeLevel(percent) {
+  if (percent <= 0) return 0;
+  if (percent <= 33) return 33;
+  if (percent <= 66) return 66;
+  return 100;
+}
+
+/* Turns spoken text into a power level, or null if it is not a clear command.
+   Accepts speed words ("high speed") or a percentage ("set the fan to 50%"). */
 function parseCommand(text) {
-  const words = text
-    .toLowerCase()
+  const lower = text.toLowerCase();
+
+  // A number such as "50", "50%" or "50 percent" wins over speed words.
+  const number = lower.match(/\b(\d{1,3})\b/);
+  if (number) {
+    return normalizeLevel(Number(number[1]));
+  }
+
+  const words = lower
     .replace(/[^a-z\s]/g, " ")
     .split(/\s+/)
     .filter(Boolean);
 
   const found = new Set();
 
-  if (words.includes("off") || words.includes("stop")) found.add(0);
+  if (words.includes("off") || words.includes("stop") || words.includes("zero")) found.add(0);
   if (words.includes("low")) found.add(33);
   if (words.includes("normal") || words.includes("medium")) found.add(66);
-  if (words.includes("high")) found.add(100);
+  if (words.includes("high") || words.includes("full")) found.add(100);
 
   // Only accept the command if exactly one speed was mentioned.
   return found.size === 1 ? [...found][0] : null;
@@ -155,7 +173,8 @@ if (!SpeechRecognition) {
   recognition.addEventListener("start", () => {
     micBtn.classList.add("listening");
     micBtn.textContent = "🎤 Listening...";
-    voiceFeedback.textContent = "Say: off, low, normal, or high.";
+    voiceFeedback.textContent =
+      'Say: off, low, normal, high, or a percentage like "set the fan to 50%".';
   });
 
   recognition.addEventListener("result", (event) => {
@@ -164,10 +183,11 @@ if (!SpeechRecognition) {
 
     if (level === null) {
       voiceFeedback.textContent =
-        'Heard: "' + heard + '" - not a fan command. Try "high speed".';
+        'Heard: "' + heard + '" - not a fan command. Try "high speed" or "50 percent".';
     } else {
       voiceFeedback.textContent =
-        'Heard: "' + heard + '" - setting fan to ' + LEVEL_NAMES[level] + ".";
+        'Heard: "' + heard + '" - setting fan to ' + LEVEL_NAMES[level] +
+        " (" + level + "%).";
       setLevel(level);
     }
   });
