@@ -241,6 +241,16 @@ To run the web page locally:
 
 Then open `http://localhost:8000` in Chrome or Edge.
 
+### Final Firmware Build Verification
+
+| Item | Result |
+|---|---|
+| Build status | PASSED (`Successfully created ESP32 image`) |
+| Board | `esp32dev` |
+| Framework | ESP-IDF 6.1.0 |
+| Flash size setting | 4 MB (`sdkconfig.defaults`) |
+| App partition | 1.5 MB (`CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE`) |
+
 ## Running the Wokwi Simulation
 
 Not done. No Wokwi simulation was created for this project.
