@@ -253,7 +253,11 @@ Then open `http://localhost:8000` in Chrome or Edge.
 
 ## Running the Wokwi Simulation
 
-Not done. No Wokwi simulation was created for this project.
+A Wokwi simulation was not performed for this project.
+
+Functional verification was conducted on a physical ESP32 DevKit with a 3-channel active-LOW relay module, four push buttons and three speed indicator LEDs.
+
+Relay switching, button input, Firebase synchronization, web control, voice control, token refresh and Wi-Fi reconnection were verified through hardware testing during the lab demonstration.
 
 ## Unit Testing
 
