@@ -273,3 +273,33 @@ After the fixes, run `pio check -e esp32dev` again. Expected: 0 defects.
 | Indicator LEDs do not light | LED reversed (long leg must go to the resistor/GPIO side), missing common GND, wrong pin, or old firmware still on the board. Measure about 3.3 V at the GPIO when its speed is selected. |
 | `Could not open COM8 ... Access is denied` | A serial monitor or another program has the port open. Close it and upload again. |
 | Board keeps rebooting after adding LEDs | An input-only pin (GPIO 34-39) was configured as an output. Use an output-capable pin. |
+
+## Engineering Decisions
+
+- **Firebase instead of AWS and Alexa:** Firebase was used instead of AWS IoT Core and AWS Lambda, with the instructor's approval. Browser-based voice recognition using the Web Speech API replaces Alexa.
+- **REST API over HTTPS:** The ESP32 communicates with Firebase using HTTPS REST APIs instead of a Firebase C++ SDK to maintain compatibility with the ESP-IDF-only requirement.
+- **Two-second polling interval:** The ESP32 checks the Realtime Database every two seconds. This approach is simple to implement and explain.
+- **Active-LOW relay logic:** The relay module turns a channel ON when its input is LOW. The polarity is defined once (`RELAY_ON_LEVEL`, `RELAY_OFF_LEVEL` in `fan_logic.h`), so it can be changed in one place if a different module is used.
+- **Break-before-make switching:** All speed relays are released before another is energized, with a 100 ms pause between two running speeds, so two motor windings are never powered together. The delay value should be checked against the relay and motor specifications.
+- **Safe boot state:** Relay pins are latched HIGH before they are configured as outputs, and the fan is set OFF at start-up.
+- **No unnecessary switching:** The firmware remembers the applied level and does not toggle the relays when the same level is requested again (for example on every Firebase poll).
+- **Testable logic:** The level-to-output decision lives in `fan_logic.c`, which has no hardware dependencies, so it can be unit tested on a PC.
+- **Physical buttons write to Firebase:** A button press updates the relays immediately and is queued for Firebase, so the web page and the hardware stay in sync. Only the latest press is kept.
+- **Restricted database access:** Database rules allow only two specific authenticated User UIDs to read and write the fan power level. The Firebase Web API key is not treated as a secret, and public sign-up may be available.
+- **Accepted power levels:** The database accepts only 0, 33, 66, and 100. The firmware also ignores invalid power-level values.
+- **Secret management:** Wi-Fi credentials and Firebase configuration files are excluded from GitHub using `.gitignore`. Example templates are provided for configuration.
+- **cJSON dependency:** cJSON is included as a managed component because ESP-IDF 6 removed the built-in JSON component.
+- **Cross-signed certificate verification:** `CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_CROSS_SIGNED_VERIFY=y` was enabled because Firebase Authentication's certificate chain required cross-signed root certificate verification. Hardware testing confirmed successful Firebase sign-in.
+- **HTTP request buffer size:** The Firebase database HTTP request uses 2048-byte receive and transmit buffers to prevent HTTP client buffer exhaustion.
+- **Wi-Fi power saving:** Wi-Fi power saving was disabled using `esp_wifi_set_ps(WIFI_PS_NONE)` because database requests repeatedly failed with connection timeouts when power saving was enabled. Hardware testing confirmed that database requests worked after this change.
+- **IPv6 experiment:** Disabling IPv6 was tested but did not resolve the connection timeout, so the experiment was reverted.
+
+### Change Log
+
+| Change | Files |
+|---|---|
+| Inverted relay outputs for an active-LOW module, added break-before-make switching, safe OFF state at boot, and no switching when the level is unchanged | `src/main.c` |
+| Added speed indicator LEDs on GPIO 21, 22 and 32 | `src/main.c` |
+| Moved fan speed logic into `fan_logic.c` and added Unity unit tests and a `native` test environment | `src/fan_logic.c`, `src/fan_logic.h`, `src/main.c`, `src/CMakeLists.txt`, `test/test_fan_logic/test_main.c`, `platformio.ini` |
+| Configured cppcheck static analysis | `platformio.ini` |
+| Fixed cppcheck style findings (const pointers, callback suppression) | `src/main.c` |
