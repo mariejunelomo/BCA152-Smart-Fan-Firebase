@@ -220,3 +220,23 @@ The `native` environment needs a C compiler (`gcc`) on the PC. On Windows, insta
 Result (Windows, MinGW-w64 gcc 16.2.0, Unity 2.6.1): **13 test cases: 13 succeeded.**
 
 The tests cover the decision logic only. GPIO writes, FreeRTOS timing, Wi-Fi and Firebase are checked by the hardware tests in Functional Verification.
+
+## Static Code Analysis
+
+cppcheck is configured in `platformio.ini` for the firmware in `src/` (ESP-IDF itself is skipped):
+
+```powershell
+pio check -e esp32dev
+pio check -e esp32dev --severity=medium
+```
+
+Enabled checks: warning, style, performance, portability.
+
+First run result: **0 high, 0 medium, 7 low** (all style).
+
+| Finding | Location | Action |
+|---|---|---|
+| `constVariablePointer` (6x): `id`, `refresh`, `expires` can be pointers to const | `firebase_sign_in()`, `firebase_refresh_session()` | Fixed: declared as `const cJSON *` |
+| `constParameterCallback`: `evt` can be pointer to const | `http_event_handler()` | Suppressed inline: the signature must match the `esp_http_client` callback type |
+
+After the fixes, run `pio check -e esp32dev` again. Expected: 0 defects.
