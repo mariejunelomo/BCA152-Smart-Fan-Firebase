@@ -240,3 +240,36 @@ First run result: **0 high, 0 medium, 7 low** (all style).
 | `constParameterCallback`: `evt` can be pointer to const | `http_event_handler()` | Suppressed inline: the signature must match the `esp_http_client` callback type |
 
 After the fixes, run `pio check -e esp32dev` again. Expected: 0 defects.
+
+## Functional Verification
+
+| Test | Result |
+|---|---|
+| Firmware builds using PlatformIO and ESP-IDF (ESP32-S3 LED version) | Verified |
+| Firmware with active-LOW relay fix builds for `esp32dev` | Verified (build succeeded before upload) |
+| Web page login, buttons, and spinning fan at each level | Verified in the browser |
+| Voice commands for OFF, LOW, NORMAL, and HIGH | Verified in the browser |
+| Both accounts can read and write the fan value under the configured database rules | Verified |
+| Unsigned database read is refused (HTTP 401) | Verified |
+| ESP32 Wi-Fi connection and Firebase Authentication | Verified on ESP32-S3-N16R8 hardware |
+| Physical LED control for OFF, LOW, NORMAL, HIGH (ESP32-S3 LED version) | Verified on real hardware |
+| Startup: all relay channels OFF | Not yet tested |
+| OFF: all relay channels OFF | Not yet tested |
+| LOW / NORMAL / HIGH: only the matching relay and indicator LED on | Not yet tested |
+| Switching speeds: no simultaneous relay activation | Not yet tested |
+| Physical button changes synchronize with Firebase and the web page | Not yet tested |
+| Web page changes reflected by the relays | Not yet tested |
+| Unit tests (`pio test -e native`) | Verified: 13 of 13 passed |
+| Static analysis (`pio check`) | Run: 0 high, 0 medium, 7 low; low findings fixed or suppressed |
+| Automatic token refresh after approximately one hour | Not yet tested |
+| Wi-Fi reconnection after hotspot interruption | Not yet tested |
+
+### Troubleshooting
+
+| Problem | Likely cause and fix |
+|---|---|
+| All relay LEDs light when OFF is selected | Relay module is active LOW but the code drove it active HIGH. Fixed in the current firmware. |
+| A relay LED glows dimly or the relay will not release | Many 5 V relay modules do not fully switch off with a 3.3 V HIGH. Check the JD-VCC/VCC jumper or use a transistor or level shifter. |
+| Indicator LEDs do not light | LED reversed (long leg must go to the resistor/GPIO side), missing common GND, wrong pin, or old firmware still on the board. Measure about 3.3 V at the GPIO when its speed is selected. |
+| `Could not open COM8 ... Access is denied` | A serial monitor or another program has the port open. Close it and upload again. |
+| Board keeps rebooting after adding LEDs | An input-only pin (GPIO 34-39) was configured as an output. Use an output-capable pin. |
