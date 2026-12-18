@@ -43,3 +43,10 @@ Web page (buttons / microphone) --writes/listens--> Firebase Realtime Database <
 - The ESP32 signs in with the Firebase Authentication REST API, then reads `/fan/powerlevel` over HTTPS every 2 seconds using the Realtime Database REST API.
 - When a physical button is pressed, the ESP32 switches the relays immediately and writes the new level to `/fan/powerlevel`, so the web page updates too.
 - The database rules decide who may read and write.
+
+## FreeRTOS Architecture
+
+- ESP-IDF runs `app_main()`, which sets up NVS, the relay and LED outputs, the buttons, the mutex, the button queue and Wi-Fi, then creates two application tasks.
+- `button_task` (3072-byte stack, priority 4) scans the four buttons every 20 ms.
+- `firebase_task` (8192-byte stack, priority 5) handles all Firebase traffic. It needs the larger stack because HTTPS (TLS) uses a lot of memory.
+- Wi-Fi and IP events are handled by the ESP-IDF default event loop through `wifi_event_handler`.
