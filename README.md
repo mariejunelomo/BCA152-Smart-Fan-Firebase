@@ -108,3 +108,12 @@ The relay module is active LOW, so the original active-HIGH code turned all thre
 6. Switches on at most one relay and its indicator LED.
 
 At start-up, `initialize_leds()` latches the relay pins HIGH before they become outputs, so the relays do not click on during boot.
+
+## Task Design
+
+| Task / handler | Role |
+|---|---|
+| `app_main` | Initializes NVS, outputs, buttons, mutex, queue and Wi-Fi, sets the fan OFF, creates the two tasks, then returns |
+| `wifi_event_handler` | Connects, reconnects on disconnect, logs the IP address, sets or clears the connected flag |
+| `button_task` | Scans and debounces the buttons, updates the relays immediately, and queues the selection for Firebase |
+| `firebase_task` | Waits for Wi-Fi, signs in, sends queued button selections, polls `/fan/powerlevel` every 2 seconds, refreshes the token, and updates the relays |
