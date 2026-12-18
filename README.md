@@ -7,3 +7,15 @@ An ESP32 smart fan that can be controlled from a web page, by voice, or with fou
 The original reference project used AWS IoT Core, AWS Lambda, Alexa and relays. Firebase was used instead of the AWS services and Alexa, with the professor's approval.
 
 The first version of this project ran on an ESP32-S3 with three LEDs simulating the fan. The current version runs on an ESP32 DevKit (`esp32dev`) and adds physical buttons, an active-LOW relay module and speed indicator LEDs.
+
+## Features
+
+- Web page (`web/`) with email/password login, OFF / LOW / NORMAL / HIGH buttons, and a fan picture that spins faster at each level.
+- Voice commands in the browser (Web Speech API): "turn off the fan", "low speed", "normal speed", "high speed". Works in Chrome and Edge.
+- The web page listens to Firebase live, so it updates when the value changes from anywhere, including the physical buttons.
+- Four physical push buttons (OFF, LOW, NORMAL, HIGH) with debouncing. A button press switches the relays at once and is then written to Firebase.
+- Active-LOW relay control with break-before-make switching: only one speed relay can be on at a time.
+- Three speed indicator LEDs that follow the active relay.
+- ESP32 firmware (ESP-IDF) with Wi-Fi auto-reconnect, Firebase email/password sign-in, reading and writing the fan level over HTTPS, token refresh, and re-sign-in when the database rejects the token.
+- Database rules that allow only two specific accounts and only the values 0, 33, 66 and 100.
+- Unit tests for the fan speed logic (run on a PC) and static code analysis with cppcheck.
