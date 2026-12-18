@@ -188,3 +188,35 @@ Then open `http://localhost:8000` in Chrome or Edge.
 ## Running the Wokwi Simulation
 
 Not done. No Wokwi simulation was created for this project.
+
+## Unit Testing
+
+The fan speed logic was moved out of `main.c` into `src/fan_logic.c`, which uses no ESP-IDF or FreeRTOS code. This lets it be tested on a PC with the Unity framework, without an ESP32.
+
+Run the tests:
+
+```powershell
+pio test -e native
+```
+
+The `native` environment needs a C compiler (`gcc`) on the PC. On Windows, install MinGW-w64 (for example through MSYS2) and add its `bin` folder to `PATH`, then check with `gcc --version`.
+
+| Test | What it checks |
+|---|---|
+| `test_valid_levels_are_accepted` | 0, 33, 66, 100 are valid |
+| `test_invalid_levels_are_rejected` | Values such as -1, 50, 99, 101, 255 are rejected |
+| `test_level_to_speed_mapping` | Each level maps to the right speed |
+| `test_off_turns_every_relay_off` | OFF writes HIGH to all three relay pins (the original bug) |
+| `test_low_drives_only_gpio18_low` | LOW energizes only the GPIO 18 relay and LED |
+| `test_normal_drives_only_gpio19_low` | NORMAL energizes only the GPIO 19 relay and LED |
+| `test_high_drives_only_gpio23_low` | HIGH energizes only the GPIO 23 relay and LED |
+| `test_never_more_than_one_relay_on` | For every input from -5 to 260, at most one relay is on and the LEDs match |
+| `test_invalid_level_leaves_outputs_unchanged` | An invalid level changes nothing |
+| `test_null_output_pointer_is_rejected` | A NULL output pointer is handled safely |
+| `test_same_level_needs_no_change` | Repeating the same level does not switch the relays |
+| `test_first_call_after_boot_always_applies` | The first command after boot is always applied, without a delay |
+| `test_delay_only_between_two_running_speeds` | The 100 ms delay is used only between two running speeds |
+
+Result (Windows, MinGW-w64 gcc 16.2.0, Unity 2.6.1): **13 test cases: 13 succeeded.**
+
+The tests cover the decision logic only. GPIO writes, FreeRTOS timing, Wi-Fi and Firebase are checked by the hardware tests in Functional Verification.
