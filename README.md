@@ -125,3 +125,18 @@ At start-up, `initialize_leds()` latches the relay pins HIGH before they become 
 | Event group `wifi_event_group` (`WIFI_CONNECTED_BIT`) | `wifi_event_handler` -> `firebase_task` | `firebase_task` waits for this bit before any network request |
 | Queue `button_queue` (length 1, `xQueueOverwrite`) | `button_task` -> `firebase_task` | Holds the latest button selection to write to Firebase; a newer press replaces an older one |
 | Mutex `led_mutex` | `button_task` and `firebase_task` | Protects the relay and LED outputs and `applied_power_level` |
+
+## State Machine
+
+```text
+WAIT_FOR_WIFI --> SIGN_IN --> LOOP:
+                     ^          1. send queued button selection (write /fan/powerlevel)
+                     |          2. read /fan/powerlevel, update relays if changed
+                     |          3. wait 2 s (wakes early on a button press)
+                     |            |
+                     |            +--> token near expiry --> REFRESH TOKEN --(fails)--> SIGN_IN
+                     |            +--> database answers 401 ----------------------------> SIGN_IN
+                     +-- sign-in fails: wait 10 s and retry
+```
+
+If Wi-Fi drops, the task waits for the connected bit again before making the next request. A button selection that could not be saved is retried, and the read is skipped so the old database value does not undo the button.
