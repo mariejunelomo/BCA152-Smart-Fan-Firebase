@@ -65,3 +65,46 @@ Web page (buttons / microphone) --writes/listens--> Firebase Realtime Database <
 All grounds (ESP32, relay module, LEDs, buttons) must be connected together. Disconnect the fan and the mains supply during relay testing.
 
 No simulated components are used. The project was built and tested on real hardware only (see Running the Wokwi Simulation).
+
+## Pin Configuration
+
+### Relay outputs (active LOW: GPIO LOW = relay ON)
+
+| Fan state | Power level | GPIO 18 (LOW relay) | GPIO 19 (NORMAL relay) | GPIO 23 (HIGH relay) |
+|---|---:|:---:|:---:|:---:|
+| OFF | 0 | HIGH | HIGH | HIGH |
+| LOW | 33 | **LOW** | HIGH | HIGH |
+| NORMAL | 66 | HIGH | **LOW** | HIGH |
+| HIGH | 100 | HIGH | HIGH | **LOW** |
+
+### Speed indicator LEDs (active HIGH)
+
+| Speed | GPIO | Wiring |
+|---|---:|---|
+| LOW | 21 | GPIO -> resistor -> LED (+), LED (-) -> GND |
+| NORMAL | 22 | GPIO -> resistor -> LED (+), LED (-) -> GND |
+| HIGH | 32 | GPIO -> resistor -> LED (+), LED (-) -> GND |
+
+GPIO 34, 35, 36 and 39 are input-only on the ESP32 and cannot drive LEDs.
+
+### Physical buttons (internal pull-up, pressed = LOW)
+
+| Button | GPIO |
+|---|---:|
+| OFF | 25 |
+| LOW | 26 |
+| NORMAL | 27 |
+| HIGH | 33 |
+
+### Relay Control Logic
+
+The relay module is active LOW, so the original active-HIGH code turned all three relays ON when OFF was selected. `set_fan_power_level()` now:
+
+1. Asks `fan_compute_outputs()` (in `src/fan_logic.c`) which relay and LED to switch on. Invalid levels are ignored.
+2. Takes `led_mutex`, so the button task and the Firebase task never change the outputs at the same time.
+3. Returns without switching if the requested level is already applied.
+4. Turns every speed relay OFF first (break before make).
+5. Waits 100 ms (`RELAY_SWITCH_DELAY_MS`) when going directly from one running speed to another, so the old contact opens before the new one closes.
+6. Switches on at most one relay and its indicator LED.
+
+At start-up, `initialize_leds()` latches the relay pins HIGH before they become outputs, so the relays do not click on during boot.
