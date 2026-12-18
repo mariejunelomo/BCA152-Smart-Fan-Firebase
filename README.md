@@ -19,7 +19,11 @@ An ESP32 smart fan that can be controlled from a web page, by voice, or with fou
 
 The original reference project used AWS IoT Core, AWS Lambda, Alexa and relays. Firebase was used instead of the AWS services and Alexa, with the professor's approval.
 
+This project is based on Chapter 12, Practice - A Voice-Controlled Smart Fan, from Internet of Things with ESP32 by Packt Publishing.
+
 The first version of this project ran on an ESP32-S3 with three LEDs simulating the fan. The current version runs on an ESP32 DevKit (`esp32dev`) and adds physical buttons, an active-LOW relay module and speed indicator LEDs.
+
+Development, hardware integration, functional testing, and documentation were performed incrementally using Git and GitHub.
 
 ## Features
 
