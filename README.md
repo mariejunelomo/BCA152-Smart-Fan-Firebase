@@ -270,8 +270,8 @@ Result after the fixes: **No defects found.**
 | Web page changes reflected by the relays | Verified during the lab demonstration |
 | Unit tests (`pio test -e native`) | Verified: 13 of 13 passed |
 | Static analysis (`pio check`) | Verified: first run 0 high, 0 medium, 7 low; after fixes, no defects found |
-| Automatic token refresh after approximately one hour | Not yet tested |
-| Wi-Fi reconnection after hotspot interruption | Not yet tested |
+| Automatic token refresh after approximately one hour | Verified during the lab demonstration |
+| Wi-Fi reconnection after hotspot interruption | Verified during the lab demonstration |
 
 ### Troubleshooting
 
@@ -319,7 +319,6 @@ Result after the fixes: **No defects found.**
 
 ## Limitations
 
-- Long-duration testing beyond one hour to verify automatic token refresh has not yet been completed.
 - The 100 ms switching delay is a starting value and has not been checked against a specific motor.
 - The ESP32 stores an account email and password in its firmware. Anyone with physical access to the flash memory could potentially retrieve these credentials.
 - The two-second polling interval can introduce a delay before the ESP32 detects a database change; a delay was observed during the web-to-hardware test.
@@ -330,7 +329,6 @@ Result after the fixes: **No defects found.**
 
 ## Future Improvements
 
-- Perform a long-duration hardware test of more than one hour to verify token refresh.
 - Create a Wokwi simulation to demonstrate the system without requiring physical hardware.
 - Extend unit tests to the Firebase reply parsing and button debouncing logic.
 - Use a dedicated Firebase account for the ESP32 instead of storing a personal account's credentials in the firmware.
