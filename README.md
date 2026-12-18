@@ -19,3 +19,14 @@ The first version of this project ran on an ESP32-S3 with three LEDs simulating 
 - ESP32 firmware (ESP-IDF) with Wi-Fi auto-reconnect, Firebase email/password sign-in, reading and writing the fan level over HTTPS, token refresh, and re-sign-in when the database rejects the token.
 - Database rules that allow only two specific accounts and only the values 0, 33, 66 and 100.
 - Unit tests for the fan speed logic (run on a PC) and static code analysis with cppcheck.
+
+## Learning Objectives
+
+- Use ESP-IDF and PlatformIO to build ESP32 firmware.
+- Use FreeRTOS tasks, event groups, queues and mutexes to coordinate buttons, Wi-Fi and cloud communication.
+- Drive an active-LOW relay module safely from GPIO pins.
+- Authenticate a device and a web app with Firebase Authentication.
+- Use the Firebase Realtime Database REST API over HTTPS from an ESP32.
+- Protect a database with authenticated access rules and keep secrets out of Git.
+- Use the browser Web Speech API for voice control.
+- Separate hardware-independent logic so it can be unit tested on a PC.
