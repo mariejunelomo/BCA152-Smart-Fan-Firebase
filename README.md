@@ -61,6 +61,26 @@ Web page (buttons / microphone) --writes/listens--> Firebase Realtime Database <
 - When a physical button is pressed, the ESP32 switches the relays immediately and writes the new level to `/fan/powerlevel`, so the web page updates too.
 - The database rules decide who may read and write.
 
+### Architecture Diagrams
+
+**System Block Diagram**
+
+![System Block Diagram](docs/architecture/system-block-diagram.png)
+
+**Hardware Wiring Diagram**
+
+![Hardware Wiring Diagram](docs/architecture/hardware-wiring-diagram.png)
+
+**FreeRTOS Task Architecture**
+
+![FreeRTOS Task Architecture](docs/architecture/freertos-task-architecture.png)
+
+**Data Flow Diagram**
+
+![Data Flow Diagram](docs/architecture/data-flow-diagram.png)
+
+More details are in the [architecture documentation](docs/architecture/README.md).
+
 ## FreeRTOS Architecture
 
 - ESP-IDF runs `app_main()`, which sets up NVS, the relay and LED outputs, the buttons, the mutex, the button queue and Wi-Fi, then creates two application tasks.
@@ -173,6 +193,9 @@ If Wi-Fi drops, the task waits for the connected bit again before making the nex
 | `web/firebase-config.example.js` | Template for the Firebase web settings (real `web/firebase-config.js` is ignored by Git) |
 | `database.rules.example.json` | Example Realtime Database rules |
 | `platformio.ini` | PlatformIO settings: `esp32dev` firmware, `native` unit tests, cppcheck settings |
+| `docs/architecture/` | Architecture diagrams and their description |
+| `docs/images/` | Unit test and static analysis screenshots |
+| `docs/test-plan.md` | Functional test plan and results |
 
 ## Getting Started
 
