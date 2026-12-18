@@ -1,4 +1,4 @@
-﻿# BCA152 Smart Fan with Firebase
+# BCA152 Smart Fan with Firebase
 
 ## Project Overview
 
@@ -262,12 +262,12 @@ Result after the fixes: **No defects found.**
 | Unsigned database read is refused (HTTP 401) | Verified |
 | ESP32 Wi-Fi connection and Firebase Authentication | Verified on ESP32-S3-N16R8 hardware |
 | Physical LED control for OFF, LOW, NORMAL, HIGH (ESP32-S3 LED version) | Verified on real hardware |
-| Startup: all relay channels OFF | Not yet tested |
-| OFF: all relay channels OFF | Not yet tested |
-| LOW / NORMAL / HIGH: only the matching relay and indicator LED on | Not yet tested |
-| Switching speeds: no simultaneous relay activation | Not yet tested |
-| Physical button changes synchronize with Firebase and the web page | Not yet tested |
-| Web page changes reflected by the relays | Not yet tested |
+| Startup: all relay channels OFF | Verified during the lab demonstration |
+| OFF: all relay channels OFF | Verified during the lab demonstration |
+| LOW / NORMAL / HIGH: only the matching relay and indicator LED on | Verified during the lab demonstration |
+| Switching speeds: no simultaneous relay activation | Verified during the lab demonstration |
+| Physical button changes synchronize with Firebase and the web page | Verified during the lab demonstration |
+| Web page changes reflected by the relays | Verified during the lab demonstration |
 | Unit tests (`pio test -e native`) | Verified: 13 of 13 passed |
 | Static analysis (`pio check`) | Verified: first run 0 high, 0 medium, 7 low; after fixes, no defects found |
 | Automatic token refresh after approximately one hour | Not yet tested |
@@ -320,7 +320,6 @@ Result after the fixes: **No defects found.**
 ## Limitations
 
 - Long-duration testing beyond one hour to verify automatic token refresh has not yet been completed.
-- The relay, button and indicator LED behaviour of the current `esp32dev` version has not yet been fully tested on hardware.
 - The 100 ms switching delay is a starting value and has not been checked against a specific motor.
 - The ESP32 stores an account email and password in its firmware. Anyone with physical access to the flash memory could potentially retrieve these credentials.
 - The two-second polling interval can introduce a delay before the ESP32 detects a database change; a delay was observed during the web-to-hardware test.
