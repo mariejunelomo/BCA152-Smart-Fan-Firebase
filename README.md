@@ -321,6 +321,8 @@ Result after the fixes: **No defects found.**
 
 ## Functional Verification
 
+The system was tested on the physical ESP32 DevKit and demonstrated to the course instructor. The full test steps are in the [test plan](docs/test-plan.md).
+
 | Test | Result |
 |---|---|
 | Firmware builds using PlatformIO and ESP-IDF (ESP32-S3 LED version) | Verified |
