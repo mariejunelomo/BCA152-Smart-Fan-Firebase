@@ -409,12 +409,27 @@ The system was tested on the physical ESP32 DevKit and demonstrated to the cours
 
 ## References and Acknowledgments
 
-- **Firebase Authentication REST API:** https://firebase.google.com/docs/reference/rest/auth
-- **Firebase Realtime Database REST API:** https://firebase.google.com/docs/reference/rest/database
-- **Firebase Realtime Database Security Rules:** https://firebase.google.com/docs/database/security
-- **ESP-IDF Programming Guide:** https://docs.espressif.com/projects/esp-idf/en/stable/esp32/
-- **PlatformIO Unit Testing:** https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
-- **PlatformIO Static Code Analysis:** https://docs.platformio.org/en/latest/advanced/static-code-analysis/index.html
-- **MDN Web Docs - Web Speech API:** https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API
-- **Course Reference Project:** Smart Fan project using AWS IoT Core, AWS Lambda, and Alexa, which served as a reference for the project requirements and design.
-- **Acknowledgment:** Asst. Prof. Paul Rodolf P. Castor, M.Sc., for the course guidance and approval to use Firebase as an alternative to the originally proposed AWS services and Alexa.
+### References
+
+- [Internet of Things with ESP32 - Chapter 12, Practice - A Voice-Controlled Smart Fan](https://github.com/PacktPublishing/Internet-of-Things-with-ESP32/tree/main/ch12)
+- [Firebase Authentication REST API](https://firebase.google.com/docs/reference/rest/auth)
+- [Firebase Realtime Database REST API](https://firebase.google.com/docs/reference/rest/database)
+- [Firebase Realtime Database Security Rules](https://firebase.google.com/docs/database/security)
+- [ESP-IDF Programming Guide](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/)
+- [PlatformIO Unit Testing](https://docs.platformio.org/en/latest/advanced/unit-testing/index.html)
+- [PlatformIO Static Code Analysis](https://docs.platformio.org/en/latest/advanced/static-code-analysis/index.html)
+- [MDN Web Docs - Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API)
+
+### Acknowledgments
+
+- Course instructor: Asst. Prof. Paul Rodolf P. Castor, M.Sc., for the project requirements, the required README structure, and the approval to use Firebase in place of AWS IoT Core, AWS Lambda and Alexa
+- The original reference project used AWS IoT Core, AWS Lambda and Alexa; it served as the reference for the project requirements and design
+- Claude (an AI assistant by Anthropic) was used to help troubleshoot problems during testing and to help draft this README
+
+### Group Members
+
+- Marie June Lomo
+- Kate Alexia Pansoy
+- Ivan Lindel Hayahay
+
+Section B186
