@@ -433,3 +433,17 @@ The system was tested on the physical ESP32 DevKit and demonstrated to the cours
 - Ivan Lindel Hayahay
 
 Section B186
+
+## Live Demonstration
+
+The system was demonstrated using the physical ESP32 DevKit hardware.
+
+1. Power on the system and show the Wi-Fi connection and Firebase sign-in in the serial monitor.
+2. Show that all relays are OFF at startup.
+3. Press the LOW, NORMAL and HIGH buttons and show that only the matching relay and LED turn on.
+4. Show that each button press updates `/fan/powerlevel` in Firebase and the web page.
+5. Change the speed from the web page and show the relays following within about 2 seconds.
+6. Give voice commands such as "high speed" and "set the fan to 50 percent".
+7. Press OFF and show that all relays turn off.
+
+Supporting evidence is available in the [test plan](docs/test-plan.md), the [architecture documentation](docs/architecture/README.md), and the screenshots in [docs/images](docs/images/).
