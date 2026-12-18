@@ -303,3 +303,15 @@ After the fixes, run `pio check -e esp32dev` again. Expected: 0 defects.
 | Moved fan speed logic into `fan_logic.c` and added Unity unit tests and a `native` test environment | `src/fan_logic.c`, `src/fan_logic.h`, `src/main.c`, `src/CMakeLists.txt`, `test/test_fan_logic/test_main.c`, `platformio.ini` |
 | Configured cppcheck static analysis | `platformio.ini` |
 | Fixed cppcheck style findings (const pointers, callback suppression) | `src/main.c` |
+
+## Limitations
+
+- Long-duration testing beyond one hour to verify automatic token refresh has not yet been completed.
+- The relay, button and indicator LED behaviour of the current `esp32dev` version has not yet been fully tested on hardware.
+- The 100 ms switching delay is a starting value and has not been checked against a specific motor.
+- The ESP32 stores an account email and password in its firmware. Anyone with physical access to the flash memory could potentially retrieve these credentials.
+- The two-second polling interval can introduce a delay before the ESP32 detects a database change; a delay was observed during the web-to-hardware test.
+- The earlier ESP32-S3 build used about 94.7% of the 1 MB application partition. Check the size reported by `pio run` after adding features.
+- Unit tests cover the fan speed decision logic only, not the GPIO, FreeRTOS, Wi-Fi or Firebase code.
+- Voice control requires a supported browser such as Google Chrome or Microsoft Edge and an internet connection. Chrome sends audio to Google for speech recognition.
+- Only two authenticated accounts are authorized to control the fan.
