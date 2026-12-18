@@ -30,3 +30,16 @@ The first version of this project ran on an ESP32-S3 with three LEDs simulating 
 - Protect a database with authenticated access rules and keep secrets out of Git.
 - Use the browser Web Speech API for voice control.
 - Separate hardware-independent logic so it can be unit tested on a PC.
+
+## System Architecture
+
+```text
+Web page (buttons / microphone) --writes/listens--> Firebase Realtime Database <--reads/writes-- ESP32
+            /fan/powerlevel = 0 | 33 | 66 | 100                                           |
+                                                              physical buttons --> relays + indicator LEDs
+```
+
+- The web page signs in with the Firebase Web SDK and writes `/fan/powerlevel`.
+- The ESP32 signs in with the Firebase Authentication REST API, then reads `/fan/powerlevel` over HTTPS every 2 seconds using the Realtime Database REST API.
+- When a physical button is pressed, the ESP32 switches the relays immediately and writes the new level to `/fan/powerlevel`, so the web page updates too.
+- The database rules decide who may read and write.
