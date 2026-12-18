@@ -315,3 +315,12 @@ After the fixes, run `pio check -e esp32dev` again. Expected: 0 defects.
 - Unit tests cover the fan speed decision logic only, not the GPIO, FreeRTOS, Wi-Fi or Firebase code.
 - Voice control requires a supported browser such as Google Chrome or Microsoft Edge and an internet connection. Chrome sends audio to Google for speech recognition.
 - Only two authenticated accounts are authorized to control the fan.
+
+## Future Improvements
+
+- Perform a long-duration hardware test of more than one hour to verify token refresh.
+- Create a Wokwi simulation to demonstrate the system without requiring physical hardware.
+- Extend unit tests to the Firebase reply parsing and button debouncing logic.
+- Use a dedicated Firebase account for the ESP32 instead of storing a personal account's credentials in the firmware.
+- Replace periodic database polling with a real-time update approach to reduce unnecessary requests and response delays.
+- Optimize the firmware and consider a larger application partition if additional features are introduced.
