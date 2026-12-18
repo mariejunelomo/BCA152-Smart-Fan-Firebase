@@ -199,6 +199,22 @@ If Wi-Fi drops, the task waits for the connected bit again before making the nex
 
 ## Getting Started
 
+### Software requirements
+
+| Software | Configuration |
+|---|---|
+| Visual Studio Code | Development environment |
+| PlatformIO | Build, upload, unit tests and static analysis |
+| ESP-IDF | v6.1.0 |
+| Board profile | `esp32dev` |
+| cJSON component | v1.7.19 (managed component) |
+| MinGW-w64 gcc | Unit tests on the PC (`native` environment) |
+| Firebase | Authentication (Email/Password) and Realtime Database |
+| Google Chrome or Microsoft Edge | Web page and voice control |
+| Git and GitHub | Version control |
+
+### Firebase and credential setup
+
 1. Create a Firebase project with a Realtime Database, enable Email/Password sign-in, register a Web App, and create two user accounts.
 2. Create `/fan/powerlevel` in the database with the value `0`.
 3. Copy `database.rules.example.json` into the database Rules tab and replace `UID_ONE` and `UID_TWO` with the User UIDs of your two accounts.
