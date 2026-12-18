@@ -140,3 +140,19 @@ WAIT_FOR_WIFI --> SIGN_IN --> LOOP:
 ```
 
 If Wi-Fi drops, the task waits for the connected bit again before making the next request. A button selection that could not be saved is retried, and the read is skipped so the old database value does not undo the button.
+
+## Repository Structure
+
+| Path | Purpose |
+|---|---|
+| `src/main.c` | ESP32 firmware (tasks, Wi-Fi, Firebase, GPIO) |
+| `src/fan_logic.c`, `src/fan_logic.h` | Hardware-independent fan speed logic (used by the firmware and the unit tests) |
+| `src/CMakeLists.txt` | Firmware component settings (lists `main.c` and `fan_logic.c`) |
+| `src/idf_component.yml` | Requests the cJSON component (ESP-IDF 6 no longer includes it) |
+| `src/secrets.h.example` | Template for Wi-Fi and Firebase values (real `src/secrets.h` is ignored by Git) |
+| `test/test_fan_logic/test_main.c` | Unity unit tests for `fan_logic.c` |
+| `dependencies.lock` | Locked version of the cJSON component |
+| `web/index.html`, `web/style.css`, `web/app.js` | Web page |
+| `web/firebase-config.example.js` | Template for the Firebase web settings (real `web/firebase-config.js` is ignored by Git) |
+| `database.rules.example.json` | Example Realtime Database rules |
+| `platformio.ini` | PlatformIO settings: `esp32dev` firmware, `native` unit tests, cppcheck settings |
