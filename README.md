@@ -1,4 +1,17 @@
-# BCA152 Smart Fan with Firebase
+# BCA152 - Voice-Controlled Smart Fan with Firebase
+
+<p align="center">
+  <img alt="ESP32" src="https://img.shields.io/badge/ESP32-DevKit-red">
+  <img alt="ESP-IDF" src="https://img.shields.io/badge/ESP--IDF-6.1.0-red">
+  <img alt="FreeRTOS" src="https://img.shields.io/badge/FreeRTOS-native_APIs-brightgreen">
+  <img alt="PlatformIO" src="https://img.shields.io/badge/PlatformIO-project-orange">
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Realtime_Database-yellow">
+  <img alt="Unit tests" src="https://img.shields.io/badge/unit_tests-13_passing-brightgreen">
+  <img alt="Cppcheck" src="https://img.shields.io/badge/cppcheck-0_defects-brightgreen">
+  <img alt="Hardware" src="https://img.shields.io/badge/hardware-verified-brightgreen">
+</p>
+
+[Overview](#project-overview) · [Architecture](#system-architecture) · [Tasks](#task-design) · [Communication](#inter-task-communication) · [State Machine](#state-machine) · [Build](#building-the-project) · [Tests](#unit-testing) · [Verification](#functional-verification) · [Decisions](#engineering-decisions) · [Limits](#limitations)
 
 ## Project Overview
 
