@@ -50,3 +50,18 @@ Web page (buttons / microphone) --writes/listens--> Firebase Realtime Database <
 - `button_task` (3072-byte stack, priority 4) scans the four buttons every 20 ms.
 - `firebase_task` (8192-byte stack, priority 5) handles all Firebase traffic. It needs the larger stack because HTTPS (TLS) uses a lot of memory.
 - Wi-Fi and IP events are handled by the ESP-IDF default event loop through `wifi_event_handler`.
+
+## Hardware / Simulated Components
+
+| Component | Purpose |
+|---|---|
+| ESP32 DevKit (`esp32dev`) | Microcontroller with Wi-Fi |
+| 3-channel relay module (active LOW) | Switches the LOW, NORMAL and HIGH fan speed windings |
+| 4 push buttons | OFF, LOW, NORMAL, HIGH (internal pull-ups, press = LOW) |
+| 3 LEDs + 220-330 ohm resistors | Speed indicators for LOW, NORMAL and HIGH |
+| Web browser (Chrome or Edge) | Control page and voice input |
+| Firebase (Authentication and Realtime Database) | Cloud link between the web page and the ESP32 |
+
+All grounds (ESP32, relay module, LEDs, buttons) must be connected together. Disconnect the fan and the mains supply during relay testing.
+
+No simulated components are used. The project was built and tested on real hardware only (see Running the Wokwi Simulation).
