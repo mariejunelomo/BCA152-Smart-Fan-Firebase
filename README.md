@@ -447,3 +447,7 @@ The system was demonstrated using the physical ESP32 DevKit hardware.
 7. Press OFF and show that all relays turn off.
 
 Supporting evidence is available in the [test plan](docs/test-plan.md), the [architecture documentation](docs/architecture/README.md), and the screenshots in [docs/images](docs/images/).
+
+## Project Status
+
+Implementation, functional testing, and documentation are complete, subject to the documented limitations.
