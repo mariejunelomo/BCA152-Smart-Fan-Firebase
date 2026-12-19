@@ -180,22 +180,44 @@ If Wi-Fi drops, the task waits for the connected bit again before making the nex
 
 ## Repository Structure
 
-| Path | Purpose |
-|---|---|
-| `src/main.c` | ESP32 firmware (tasks, Wi-Fi, Firebase, GPIO) |
-| `src/fan_logic.c`, `src/fan_logic.h` | Hardware-independent fan speed logic (used by the firmware and the unit tests) |
-| `src/CMakeLists.txt` | Firmware component settings (lists `main.c` and `fan_logic.c`) |
-| `src/idf_component.yml` | Requests the cJSON component (ESP-IDF 6 no longer includes it) |
-| `src/secrets.h.example` | Template for Wi-Fi and Firebase values (real `src/secrets.h` is ignored by Git) |
-| `test/test_fan_logic/test_main.c` | Unity unit tests for `fan_logic.c` |
-| `dependencies.lock` | Locked version of the cJSON component |
-| `web/index.html`, `web/style.css`, `web/app.js` | Web page |
-| `web/firebase-config.example.js` | Template for the Firebase web settings (real `web/firebase-config.js` is ignored by Git) |
-| `database.rules.example.json` | Example Realtime Database rules |
-| `platformio.ini` | PlatformIO settings: `esp32dev` firmware, `native` unit tests, cppcheck settings |
-| `docs/architecture/` | Architecture diagrams and their description |
-| `docs/images/` | Unit test and static analysis screenshots |
-| `docs/test-plan.md` | Functional test plan and results |
+```text
+BCA152-Smart-Fan-Firebase/
+├── docs/
+│   ├── architecture/               # Architecture diagrams and documentation
+│   │   ├── data-flow-diagram.png
+│   │   ├── freertos-task-architecture.png
+│   │   ├── hardware-wiring-diagram.png
+│   │   ├── README.md
+│   │   └── system-block-diagram.png
+│   ├── images/                     # Unit test and static analysis screenshots
+│   │   ├── static-analysis-results.png
+│   │   └── unit-test-results.png
+│   └── test-plan.md                # Functional test plan and results
+├── src/
+│   ├── CMakeLists.txt
+│   ├── fan_logic.c                 # Fan speed logic (unit tested)
+│   ├── fan_logic.h
+│   ├── idf_component.yml           # Requests the cJSON component
+│   ├── main.c                      # Firmware: tasks, Wi-Fi, Firebase, GPIO
+│   └── secrets.h.example           # Template for src/secrets.h (ignored by Git)
+├── test/
+│   └── test_fan_logic/
+│       └── test_main.c             # Unity unit tests for fan_logic.c
+├── web/                            # Web page with buttons and voice control
+│   ├── app.js
+│   ├── firebase-config.example.js  # Template for web/firebase-config.js (ignored by Git)
+│   ├── index.html
+│   └── style.css
+├── .gitignore
+├── CMakeLists.txt
+├── database.rules.example.json     # Example Realtime Database rules
+├── dependencies.lock               # Locked cJSON component version
+├── platformio.ini                  # esp32dev and native environments, cppcheck
+├── README.md
+└── sdkconfig.defaults              # ESP-IDF settings (4 MB flash, 1.5 MB app)
+```
+
+The real `src/secrets.h` and `web/firebase-config.js` hold private credentials and are ignored by Git. Copy the `.example` files to create them.
 
 ## Getting Started
 
